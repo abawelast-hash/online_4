@@ -4,11 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Branch extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'name', 'latitude', 'longitude', 'geofence_radius',
+        'allowed_ip_ranges', 'city', 'wifi_ssids',
         'work_start_time', 'work_end_time',
         'check_in_start_time', 'check_in_end_time',
         'check_out_start_time', 'check_out_end_time',

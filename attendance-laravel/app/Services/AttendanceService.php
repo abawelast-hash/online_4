@@ -6,11 +6,15 @@ use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\Setting;
 use App\Models\Branch;
+use App\Services\WebhookService;
 
 class AttendanceService
 {
-    public static function record(int $employeeId, string $type, float $lat, float $lon, float $accuracy = 0): array
-    {
+    public static function record(
+        int $employeeId, string $type, float $lat, float $lon,
+        float $accuracy = 0, bool $mockLocation = false,
+        ?float $validationScore = null, ?array $wifiNetworks = null
+    ): array {
         $validTypes = ['in', 'out', 'overtime-start', 'overtime-end'];
         if (!in_array($type, $validTypes, true)) {
             return ['success' => false, 'message' => 'نوع تسجيل غير صالح'];
@@ -23,8 +27,16 @@ class AttendanceService
         $lateMinutes = 0;
         if ($type === 'in') {
             $employee = Employee::find($employeeId);
-            $schedule = ScheduleService::getBranchSchedule($employee->branch_id ?? null);
-            $workStartStr = $schedule['work_start_time'];
+
+            // دعم ساعات العمل المرنة
+            $flexSchedule = $employee->getFlexibleSchedule();
+            if ($flexSchedule) {
+                $workStartStr = $flexSchedule['start'];
+            } else {
+                $schedule = ScheduleService::getBranchSchedule($employee->branch_id ?? null);
+                $workStartStr = $schedule['work_start_time'];
+            }
+
             $workStart = strtotime(today()->toDateString() . ' ' . $workStartStr);
             $now = time();
 
@@ -36,18 +48,32 @@ class AttendanceService
             }
         }
 
-        Attendance::create([
-            'employee_id'       => $employeeId,
-            'type'              => $type,
-            'timestamp'         => now(),
-            'attendance_date'   => today()->toDateString(),
-            'late_minutes'      => $lateMinutes,
-            'latitude'          => $lat,
-            'longitude'         => $lon,
-            'location_accuracy' => $accuracy,
-            'ip_address'        => request()->ip(),
-            'user_agent'        => request()->userAgent(),
+        $attendance = Attendance::create([
+            'employee_id'            => $employeeId,
+            'type'                   => $type,
+            'timestamp'              => now(),
+            'attendance_date'        => today()->toDateString(),
+            'late_minutes'           => $lateMinutes,
+            'latitude'               => $lat,
+            'longitude'              => $lon,
+            'location_accuracy'      => $accuracy,
+            'mock_location_detected' => $mockLocation,
+            'validation_score'       => $validationScore,
+            'wifi_networks'          => $wifiNetworks,
+            'ip_address'             => request()->ip(),
+            'user_agent'             => request()->userAgent(),
         ]);
+
+        // إطلاق Webhook
+        WebhookService::dispatch(
+            $type === 'in' ? 'attendance.checkin' : ($type === 'out' ? 'attendance.checkout' : 'attendance.overtime'),
+            [
+                'employee_id' => $employeeId,
+                'type'        => $type,
+                'timestamp'   => now()->toIso8601String(),
+                'late_minutes'=> $lateMinutes,
+            ]
+        );
 
         $messages = [
             'in'             => 'تم تسجيل الدخول بنجاح',

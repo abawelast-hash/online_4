@@ -10,16 +10,21 @@ class Attendance extends Model
     protected $fillable = [
         'employee_id', 'type', 'timestamp', 'attendance_date',
         'late_minutes', 'latitude', 'longitude', 'location_accuracy',
+        'mock_location_detected', 'validation_score', 'wifi_networks', 'ip_location_match',
         'ip_address', 'user_agent', 'notes',
     ];
 
     protected $casts = [
-        'timestamp'         => 'datetime',
-        'attendance_date'   => 'date',
-        'late_minutes'      => 'integer',
-        'latitude'          => 'decimal:8',
-        'longitude'         => 'decimal:8',
-        'location_accuracy' => 'decimal:2',
+        'timestamp'               => 'datetime',
+        'attendance_date'         => 'date',
+        'late_minutes'            => 'integer',
+        'latitude'                => 'decimal:8',
+        'longitude'               => 'decimal:8',
+        'location_accuracy'       => 'decimal:2',
+        'validation_score'        => 'decimal:2',
+        'mock_location_detected'  => 'boolean',
+        'ip_location_match'       => 'boolean',
+        'wifi_networks'           => 'array',
     ];
 
     public function employee(): BelongsTo

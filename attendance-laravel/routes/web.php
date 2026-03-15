@@ -13,6 +13,10 @@ Route::prefix('admin')->group(function () {
     Route::post('login', [Admin\LoginController::class, 'login'])->name('admin.login.submit');
     Route::post('logout', [Admin\LoginController::class, 'logout'])->name('admin.logout');
 
+    // المصادقة الثنائية
+    Route::get('2fa/verify', [Admin\TwoFactorController::class, 'showVerifyForm'])->name('admin.2fa.verify');
+    Route::post('2fa/verify', [Admin\TwoFactorController::class, 'verify'])->name('admin.2fa.verify.submit');
+
     Route::middleware('admin.auth')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('dashboard', [Admin\DashboardController::class, 'index'])->name('admin.dashboard');
@@ -52,6 +56,36 @@ Route::prefix('admin')->group(function () {
         Route::put('secret-reports/{report}', [Admin\ReportController::class, 'updateReportStatus'])->name('admin.secret-reports.update');
         Route::get('tampering', [Admin\ReportController::class, 'tampering'])->name('admin.tampering');
         Route::get('report-charts', [Admin\ReportController::class, 'reportCharts'])->name('admin.report-charts');
+
+        // التحليلات المتقدمة
+        Route::get('analytics', [Admin\AnalyticsController::class, 'index'])->name('admin.analytics');
+        Route::get('analytics/data', [Admin\AnalyticsController::class, 'data'])->name('admin.analytics.data');
+
+        // الإشعارات
+        Route::get('notifications', [Admin\NotificationController::class, 'index'])->name('admin.notifications');
+        Route::post('notifications/mark-all-read', [Admin\NotificationController::class, 'markAllRead'])->name('admin.notifications.mark-all-read');
+        Route::post('notifications/{notification}/mark-read', [Admin\NotificationController::class, 'markRead'])->name('admin.notifications.mark-read');
+        Route::get('notifications/unread-count', [Admin\NotificationController::class, 'unreadCount'])->name('admin.notifications.unread-count');
+
+        // النسخ الاحتياطي
+        Route::get('backups', [Admin\BackupController::class, 'index'])->name('admin.backups');
+        Route::post('backups', [Admin\BackupController::class, 'create'])->name('admin.backups.create');
+        Route::get('backups/{backup}/download', [Admin\BackupController::class, 'download'])->name('admin.backups.download');
+        Route::delete('backups/{backup}', [Admin\BackupController::class, 'destroy'])->name('admin.backups.destroy');
+
+        // Webhooks
+        Route::get('webhooks', [Admin\WebhookController::class, 'index'])->name('admin.webhooks');
+        Route::post('webhooks', [Admin\WebhookController::class, 'store'])->name('admin.webhooks.store');
+        Route::put('webhooks/{webhook}', [Admin\WebhookController::class, 'update'])->name('admin.webhooks.update');
+        Route::delete('webhooks/{webhook}', [Admin\WebhookController::class, 'destroy'])->name('admin.webhooks.destroy');
+        Route::post('webhooks/{webhook}/regenerate-secret', [Admin\WebhookController::class, 'regenerateSecret'])->name('admin.webhooks.regenerate-secret');
+        Route::get('webhooks/{webhook}/logs', [Admin\WebhookController::class, 'logs'])->name('admin.webhooks.logs');
+
+        // المصادقة الثنائية (إعدادات)
+        Route::get('2fa', [Admin\TwoFactorController::class, 'index'])->name('admin.2fa.index');
+        Route::post('2fa/enable', [Admin\TwoFactorController::class, 'enable'])->name('admin.2fa.enable');
+        Route::post('2fa/confirm', [Admin\TwoFactorController::class, 'confirm'])->name('admin.2fa.confirm');
+        Route::post('2fa/disable', [Admin\TwoFactorController::class, 'disable'])->name('admin.2fa.disable');
     });
 });
 

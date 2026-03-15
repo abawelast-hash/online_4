@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Services\AttendanceService;
 use App\Services\GeofenceService;
+use App\Services\GpsValidationService;
 use App\Services\ScheduleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ class CheckOutController extends Controller
             'latitude'  => 'required|numeric',
             'longitude' => 'required|numeric',
             'accuracy'  => 'nullable|numeric',
+            'wifi_networks' => 'nullable|array',
+            'mock_location' => 'nullable|boolean',
         ]);
 
         $employee = Employee::findByToken($request->token);
@@ -35,6 +38,25 @@ class CheckOutController extends Controller
             ]);
         }
 
+        // التحقق من صحة الموقع الجغرافي (كشف التزوير)
+        $gpsValidation = GpsValidationService::validate(
+            $employee,
+            $request->latitude,
+            $request->longitude,
+            $request->accuracy,
+            $request->wifi_networks,
+            $request->ip()
+        );
+
+        if (!$gpsValidation['allowed']) {
+            return response()->json([
+                'success' => false,
+                'message' => $gpsValidation['message'],
+                'score'   => $gpsValidation['score'],
+                'flags'   => $gpsValidation['flags'],
+            ], 403);
+        }
+
         $geoCheck = GeofenceService::isWithinGeofence($request->latitude, $request->longitude, $employee->branch_id);
         if (!$geoCheck['allowed']) {
             return response()->json([
@@ -44,7 +66,11 @@ class CheckOutController extends Controller
             ]);
         }
 
-        $result = AttendanceService::record($employee->id, 'out', $request->latitude, $request->longitude, $request->accuracy ?? 0);
+        $result = AttendanceService::record(
+            $employee->id, 'out', $request->latitude, $request->longitude,
+            $request->accuracy ?? 0, $request->boolean('mock_location'),
+            $gpsValidation['score'], $request->wifi_networks
+        );
 
         return response()->json(array_merge($result, [
             'employee_name' => $employee->name,

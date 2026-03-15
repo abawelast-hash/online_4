@@ -13,6 +13,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('attendance:auto-checkout')->everyMinute();
+        $schedule->command('notifications:send-reminders')->everyMinute();
+        $schedule->command('backup:database')->dailyAt('02:00');
     }
 
     /**

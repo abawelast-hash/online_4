@@ -62,7 +62,24 @@
             <a href="{{ route('admin.secret-reports') }}" class="nav-item {{ ($activePage ?? '') === 'secret-reports' ? 'active' : '' }}">
                 <span class="nav-icon"><x-icon name="absent" :size="18"/></span> التقارير السرية
             </a>
+            <a href="{{ route('admin.analytics.index') }}" class="nav-item {{ ($activePage ?? '') === 'analytics' ? 'active' : '' }}">
+                <span class="nav-icon"><x-icon name="chart" :size="18"/></span> التحليلات المتقدمة
+            </a>
             <div class="nav-label">النظام</div>
+            <a href="{{ route('admin.notifications.index') }}" class="nav-item {{ ($activePage ?? '') === 'notifications' ? 'active' : '' }}">
+                <span class="nav-icon"><x-icon name="attendance" :size="18"/></span> الإشعارات
+                @php $unreadNotif = \App\Models\Notification::where('notifiable_type', 'admin')->whereNull('read_at')->count(); @endphp
+                @if($unreadNotif > 0)<span class="badge badge-orange" style="font-size:.65rem;padding:2px 6px;margin-right:auto">{{ $unreadNotif }}</span>@endif
+            </a>
+            <a href="{{ route('admin.backups.index') }}" class="nav-item {{ ($activePage ?? '') === 'backups' ? 'active' : '' }}">
+                <span class="nav-icon"><x-icon name="settings" :size="18"/></span> النسخ الاحتياطي
+            </a>
+            <a href="{{ route('admin.webhooks.index') }}" class="nav-item {{ ($activePage ?? '') === 'webhooks' ? 'active' : '' }}">
+                <span class="nav-icon"><x-icon name="lock" :size="18"/></span> Webhooks
+            </a>
+            <a href="{{ route('admin.2fa.index') }}" class="nav-item {{ ($activePage ?? '') === '2fa' ? 'active' : '' }}">
+                <span class="nav-icon"><x-icon name="lock" :size="18"/></span> المصادقة الثنائية
+            </a>
             <a href="{{ route('admin.settings.index') }}" class="nav-item {{ ($activePage ?? '') === 'settings' ? 'active' : '' }}">
                 <span class="nav-icon"><x-icon name="settings" :size="18"/></span> إعدادات النظام
             </a>

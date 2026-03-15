@@ -40,6 +40,12 @@ class LoginController extends Controller
             return back()->withErrors(['login' => 'اسم المستخدم أو كلمة المرور غير صحيحة']);
         }
 
+        // التحقق من المصادقة الثنائية (2FA)
+        if ($admin->two_factor_enabled) {
+            session(['2fa_admin_id' => $admin->id]);
+            return redirect()->route('admin.2fa.verify');
+        }
+
         session()->regenerate();
         session([
             'admin_id'       => $admin->id,
