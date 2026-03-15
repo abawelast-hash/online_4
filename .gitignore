@@ -1,5 +1,8 @@
 # Environment files
 attendance-system/.env
+attendance-laravel/.env
+attendance-laravel/.env.production
+attendance-laravel/.env.backup
 production.env
 
 # Uploads
@@ -8,11 +11,23 @@ attendance-system/uploads/reports/voices/*
 !attendance-system/uploads/reports/images/.gitkeep
 !attendance-system/uploads/reports/voices/.gitkeep
 
+# Laravel vendor & build
+attendance-laravel/vendor/
+attendance-laravel/node_modules/
+attendance-laravel/public/build/
+attendance-laravel/public/hot/
+attendance-laravel/public/storage
+attendance-laravel/storage/*.key
+attendance-laravel/.phpunit.cache
+attendance-laravel/.phpunit.result.cache
+
 # Local config
 attendance-system/includes/config.php.local
 
 # Deploy artifacts
 *.zip
+*.tar.gz
+*.rar
 .deploy-credentials
 
 # OS
@@ -22,3 +37,4 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+.fleet/
